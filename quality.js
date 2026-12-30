@@ -7,7 +7,18 @@
  const getInfo=x=>deck?{zh:translatePhoto(x),en:x}:{zh:x[0],en:x[1]};
  const getSlot=(p,i)=>state.slots[`${p}-${i}`]||{};
  const reportName=()=>deck?'QUARTERLY DECK CONDITION PHOTO REPORT':APP.reportTitle;
- const fileName=()=>deck?'deck-condition-report.pdf':APP.db+'.pdf';
+ const vesselPrefix=()=>{
+   const name=String(state.meta.vessel||'').replace(/[<>:"/\\|?*\x00-\x1f\x7f]/g,'_').trim().replace(/[. ]+$/,'');
+   return name ? Array.from(name).slice(0,100).join('')+'_' : '';
+ };
+ const fileName=()=>vesselPrefix()+(deck?'deck-condition-report.pdf':APP.db+'.pdf');
+ backup=function(){
+   const format=deck?'deck-photo-report-v1':APP.db;
+   const suffix=deck?'deck-report-backup-'+localNow().slice(0,10)+'.json':APP.db+'-backup.json';
+   const blob=new Blob([JSON.stringify({format,exported:new Date().toISOString(),state})],{type:'application/json'});
+   const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=vesselPrefix()+suffix;
+   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ };
  const reportView=()=>current===tabs[tabs.length-1];
  const escapeText=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function makeChecklist(){
